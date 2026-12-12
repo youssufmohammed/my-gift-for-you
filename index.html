@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#21151b">
+<title>خمس سنين مننا</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+:root{--bg:#21151b;--panel:#2b1c24;--accent:#c58b9e;--text:#f5eee9;--muted:#cbbcc1}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(145deg,#171116,#30202a 55%,#1c1419);color:var(--text);font-family:Cairo,sans-serif}
+.screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
+.card{width:min(100%,650px);padding:clamp(25px,6vw,48px);border:1px solid #c58b9e45;border-radius:22px;background:#2b1c24eF;box-shadow:0 22px 70px #0005;text-align:center}
+.label{font-size:11px;letter-spacing:3px;color:var(--accent);direction:ltr}
+h1{font-size:clamp(32px,7vw,54px);line-height:1.4;margin:15px 0}
+h2{font-size:clamp(23px,5vw,32px);margin:10px 0 18px}
+p{line-height:2.05;color:#eee1e4;font-size:16px}
+input{width:min(100%,300px);padding:14px;border:1px solid #c58b9e88;border-radius:12px;background:#171116;color:white;text-align:center;font:600 18px Cairo;letter-spacing:4px;outline:none}
+button{margin-top:16px;padding:12px 28px;border:0;border-radius:10px;background:var(--accent);color:#21151b;font:700 15px Cairo;cursor:pointer;transition:.2s}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+#error{min-height:25px;color:#e7a9ba;font-size:13px;margin-top:8px}
+#gift{display:none}
+.envelope-button{display:flex;flex-direction:column;align-items:center;gap:10px;margin:24px auto 0;background:transparent;color:var(--text);box-shadow:none;padding:8px 18px}
+.envelope{position:relative;display:block;width:148px;height:96px;border-radius:8px;background:#b77b8f;box-shadow:0 12px 28px #0004;overflow:hidden;transition:transform .25s}
+.envelope-button:hover .envelope{transform:translateY(-4px)}
+.envelope:before,.envelope:after{content:"";position:absolute;bottom:0;width:0;height:0;border-style:solid;z-index:2}
+.envelope:before{left:0;border-width:48px 74px 0 0;border-color:#d5a2b1 transparent transparent transparent}
+.envelope:after{right:0;border-width:48px 0 0 74px;border-color:#c58b9e transparent transparent transparent}
+.flap{position:absolute;top:0;left:0;width:0;height:0;border-left:74px solid transparent;border-right:74px solid transparent;border-top:58px solid #e0b8c3;z-index:3;transform-origin:top;transition:transform .45s}
+.letter{position:absolute;left:50%;top:19px;transform:translateX(-50%);color:#8c465e;font-size:22px;z-index:1}
+.envelope.open .flap{transform:rotateX(180deg)}
+.envelope-caption{font-size:14px;color:var(--accent)}
+.password-area{display:none;margin-top:20px;padding-top:12px;border-top:1px solid #c58b9e35}
+.divider{width:55px;height:1px;background:var(--accent);margin:25px auto}
+.section{margin-top:22px;padding:22px;border:1px solid #c58b9e35;border-radius:16px;background:#ffffff05}
+.message{text-align:right;white-space:pre-line}
+.signature{color:var(--accent);font-weight:700;font-size:19px;margin-top:20px}
+.small{font-size:12px;color:var(--muted)}
+.final{display:none}
+.certificate{margin-top:28px;padding:25px 20px;border:2px solid #c58b9e;border-radius:12px;background:linear-gradient(145deg,#f8eee8,#ead9d8);color:#38252d;position:relative}
+.certificate:before{content:"";position:absolute;inset:7px;border:1px solid #b77d91;border-radius:7px;pointer-events:none}
+.certificate-top{font-size:10px;letter-spacing:2px;color:#916174;direction:ltr}
+.certificate-icon{font-size:25px;color:#a66e82;margin:8px 0}
+.certificate h2{color:#704354;margin:5px 0 8px}
+.certificate p{color:#49343d;font-size:14px;line-height:1.9}
+.certificate-intro{margin-bottom:4px}
+.certificate-name{font-size:20px;font-weight:800;color:#87546a;margin:8px 0 12px}
+.certificate-bottom{font-size:14px;font-weight:700;color:#704354;line-height:1.9;margin-top:16px}
+.certificate-sign{font-size:12px;color:#765564;line-height:1.8;margin-top:16px}
+.certificate-sign strong{font-size:14px}
+@media(max-width:430px){.card{padding:28px 19px}.section{padding:17px}}
+</style>
+</head>
+<body>
+<section class="screen" id="login">
+ <main class="card">
+  <div class="label">A PRIVATE LITTLE GIFT</div>
+  <h1>رسالة صغيرة ليكي</h1>
+  <p>في ظرف مستنيكي... دوسي عليه وافتحي رسالتك.</p>
+  <button type="button" class="envelope-button" onclick="openEnvelope()" aria-label="افتحي الظرف">
+   <span class="envelope" aria-hidden="true"><span class="flap"></span><span class="letter">♥</span></span>
+   <span class="envelope-caption">افتحي الظرف</span>
+  </button>
+  <div id="password-area" class="password-area">
+   <p>قبل ما تقريها، اكتبي تاريخ ميلادك ❤️</p>
+   <input id="password" type="password" inputmode="numeric" maxlength="8" placeholder="DDMMYYYY" aria-label="تاريخ الميلاد">
+   <br><button type="button" onclick="unlock()">افتحي الرسالة</button>
+   <div id="error"></div>
+  </div>
+ </main>
+</section>
+
+<section class="screen" id="gift">
+ <main class="card">
+  <div class="label">OUR STORY · 5 YEARS</div>
+  <h1>خمس سنين مننا</h1>
+  <p>خمس سنين عدّوا، ولسه إنتِ اختياري... ولسه نفسي في سنين كتير جاية سوا.</p>
+  <div class="divider"></div>
+  <section class="section">
+   <div class="label">A NOTE FOR YOU</div>
+   <h2>عايز أقولك حاجة</h2>
+   <p class="message">عارفة؟ إنتِ مش بس حبيبتي، إنتِ أغلى حاجة عندي، وأحلى حاجة حصلتلي. إنتِ عسل، ووجودك في حياتي حاجة بحمد ربنا عليها.
+
+خمس سنين وإنتِ معايا، ونفسي من كل قلبي نكمل العمر كله سوا.
+
+ضحكتك من أحلى الحاجات اللي بشوفها، وبحب أشوفك مبسوطة وضحكتك منورة وشك. وبخاف على زعلك، وزعلك بيفرق معايا بجد. يمكن مش بعرف أعبّر عن ده كل مرة، بس نفسي دايمًا تكوني مرتاحة ومبسوطة، وأكون سبب في ضحكتك مش في زعلك.
+
+بدعي ربنا دايمًا إنك تكوني من نصيبي، وإنه يكرمنا ببعض، ويجمعنا في الحلال، وأفضل جنبك وأشوفك مبسوطة وناجحة.
+
+يمكن مش بعرف أعبّر دايمًا عن اللي جوايا، بس الحقيقة إني بحبك أوي، أكتر مما تتخيلي.</p>
+  </section>
+  <button onclick="showFinal()">وفيه حاجة كمان...</button>
+  <section class="section final" id="final">
+   <div class="label">MY WISH</div>
+   <h2>مش عايز خمس سنين وبس</h2>
+   <p>أنا عايز العمر كله معاكي.<br>ربنا يكرمنا ببعض، ونفضل دايمًا سند وفرحة لبعض.</p>
+   <div class="signature">بحبك أوي</div>
+
+   <div class="certificate">
+    <div class="certificate-top">CERTIFICATE OF APPRECIATION</div>
+    <div class="certificate-icon">✦</div>
+    <h2>شهادة تقدير</h2>
+    <p class="certificate-intro">تُمنح بكل فخر وحب إلى</p>
+    <div class="certificate-name">أجمل وأشطر واحدة ❤️</div>
+    <p>تقديرًا لشجاعتك وإصرارك، لأنك واجهتي خوفك، ووقفتي قدامه، وقدرتي تقدمي برزنتيشن مظبوط بكل ثقة.</p>
+    <p>يمكن إنتِ شايفة إنه مجرد برزنتيشن، لكن أنا شايف إنك عملتي حاجة تستاهل الفخر؛ لأنك غلبتي خوفك، وده في حد ذاته إنجاز كبير.</p>
+    <div class="certificate-bottom">فخور بيكي دايمًا، ومصدق إنك تقدري تعملي أي حاجة ❤️</div>
+    <div class="certificate-sign">بكل الحب والتقدير<br><strong>من الشخص اللي بيحبك أوي</strong></div>
+   </div>
+  </section>
+ </main>
+</section>
+<script>
+function openEnvelope(){
+ const envelope=document.querySelector('.envelope');
+ envelope.classList.add('open');
+ document.getElementById('password-area').style.display='block';
+ setTimeout(()=>document.getElementById('password').focus(),250);
+}
+function unlock(){
+ const value=document.getElementById('password').value.trim();
+ if(value==='1122006'){
+  document.getElementById('login').style.display='none';
+  document.getElementById('gift').style.display='flex';
+ }else{
+  document.getElementById('error').textContent='الباسورد مش مظبوط، جربي تاني.';
+ }
+}
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
+function showFinal(){
+ const box=document.getElementById('final');
+ box.style.display='block';
+ box.scrollIntoView({behavior:'smooth',block:'center'});
+}
+</script>
+</body>
+</html>
