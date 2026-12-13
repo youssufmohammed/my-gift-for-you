@@ -255,5 +255,82 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
 });
 </script>
+ <style>
+#gift.gift-entered .card{
+  animation:giftCardIn .8s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes giftCardIn{
+  from{opacity:0;transform:translateY(24px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+#gift.gift-entered h1{
+  animation:giftTitleGlow 1.4s ease-out forwards;
+}
+@keyframes giftTitleGlow{
+  0%{opacity:0;transform:translateY(12px);text-shadow:0 0 0 transparent}
+  60%{text-shadow:0 0 24px rgba(224,184,195,.55)}
+  100%{opacity:1;transform:translateY(0);text-shadow:0 0 12px rgba(197,139,158,.2)}
+}
+
+.unlock-spark{
+  position:fixed;
+  bottom:-25px;
+  pointer-events:none;
+  z-index:998;
+  animation:unlockFloat linear forwards;
+}
+@keyframes unlockFloat{
+  0%{transform:translateY(0) scale(.75) rotate(0deg);opacity:.95}
+  100%{transform:translateY(-105vh) scale(1.25) rotate(-25deg);opacity:0}
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const passInput=document.getElementById('password');
+  const giftSec=document.getElementById('gift');
+  if(!passInput || !giftSec) return;
+
+  let triggered=false;
+  function triggerUnlockEffects(){
+    if(triggered) return;
+    triggered=true;
+    giftSec.classList.add('gift-entered');
+
+    const symbols=['♥','✦','❤'];
+    const colors=['#e0b8c3','#c58b9e','#f5eee9'];
+    for(let i=0;i<18;i++){
+      setTimeout(()=>{
+        const el=document.createElement('span');
+        el.className='unlock-spark';
+        el.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+        el.style.left=(Math.random()*92+4)+'vw';
+        el.style.color=colors[Math.floor(Math.random()*colors.length)];
+        el.style.fontSize=(Math.random()*12+13)+'px';
+        el.style.animationDuration=(Math.random()*2+2.2)+'s';
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(),4600);
+      },i*80);
+    }
+  }
+
+  const observer=new MutationObserver(()=>{
+    if(getComputedStyle(giftSec).display!=='none'){
+      triggerUnlockEffects();
+      observer.disconnect();
+    }
+  });
+  observer.observe(giftSec,{attributes:true,attributeFilter:['style','class']});
+
+  passInput.addEventListener('input',()=>{
+    if(passInput.value.trim()==='1122006'){
+      setTimeout(()=>{
+        if(getComputedStyle(giftSec).display!=='none') triggerUnlockEffects();
+      },60);
+    }
+  });
+});
+</script>
 </body>
 </html>
