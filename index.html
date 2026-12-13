@@ -332,5 +332,78 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
 });
 </script>
+ <style>
+.envelope.open .letter{
+  animation:letterHeartPop .9s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+@keyframes letterHeartPop{
+  0%{transform:translateX(-50%) scale(1)}
+  50%{transform:translateX(-50%) translateY(-10px) scale(1.35)}
+  100%{transform:translateX(-50%) translateY(-6px) scale(1.15)}
+}
+
+.envelope-button.opened-fx .password-area{
+  animation:passReveal .55s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes passReveal{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.envelope-spark{
+  position:fixed;
+  pointer-events:none;
+  z-index:997;
+  animation:envSparkFloat 1.5s ease-out forwards;
+}
+@keyframes envSparkFloat{
+  0%{transform:translate(-50%,-50%) scale(.6);opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx)),calc(-50% - 85px)) scale(1.2);opacity:0}
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const envBtn=document.querySelector('.envelope-button');
+  const envelope=document.querySelector('.envelope');
+  if(!envBtn || !envelope) return;
+
+  let done=false;
+  function runEnvelopeEffects(){
+    if(done) return;
+    done=true;
+    envBtn.classList.add('opened-fx');
+
+    const rect=envelope.getBoundingClientRect();
+    const cx=rect.left+rect.width/2;
+    const cy=rect.top+rect.height/2;
+    const icons=['♥','✦','❤'];
+    const colors=['#e0b8c3','#c58b9e','#f5eee9'];
+
+    for(let i=0;i<14;i++){
+      const sp=document.createElement('span');
+      sp.className='envelope-spark';
+      sp.textContent=icons[i%icons.length];
+      sp.style.left=cx+'px';
+      sp.style.top=cy+'px';
+      sp.style.color=colors[i%colors.length];
+      sp.style.fontSize=(Math.random()*8+13)+'px';
+      sp.style.setProperty('--dx',((Math.random()-0.5)*140)+'px');
+      document.body.appendChild(sp);
+      setTimeout(()=>sp.remove(),1550);
+    }
+  }
+
+  envBtn.addEventListener('click',()=>setTimeout(runEnvelopeEffects,50));
+
+  const envObs=new MutationObserver(()=>{
+    if(envelope.classList.contains('open')){
+      runEnvelopeEffects();
+      envObs.disconnect();
+    }
+  });
+  envObs.observe(envelope,{attributes:true,attributeFilter:['class']});
+});
+</script>
 </body>
 </html>
