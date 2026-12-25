@@ -1,409 +1,273 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#21151b">
-<title>اربع سنين مننا</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
-:root{--bg:#21151b;--panel:#2b1c24;--accent:#c58b9e;--text:#f5eee9;--muted:#cbbcc1}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:linear-gradient(145deg,#171116,#30202a 55%,#1c1419);color:var(--text);font-family:Cairo,sans-serif}
-.screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
-.card{width:min(100%,650px);padding:clamp(25px,6vw,48px);border:1px solid #c58b9e45;border-radius:22px;background:#2b1c24eF;box-shadow:0 22px 70px #0005;text-align:center}
-.label{font-size:11px;letter-spacing:3px;color:var(--accent);direction:ltr}
-h1{font-size:clamp(32px,7vw,54px);line-height:1.4;margin:15px 0}
-h2{font-size:clamp(23px,5vw,32px);margin:10px 0 18px}
-p{line-height:2.05;color:#eee1e4;font-size:16px}
-input{width:min(100%,300px);padding:14px;border:1px solid #c58b9e88;border-radius:12px;background:#171116;color:white;text-align:center;font:600 18px Cairo;letter-spacing:4px;outline:none}
-button{margin-top:16px;padding:12px 28px;border:0;border-radius:10px;background:var(--accent);color:#21151b;font:700 15px Cairo;cursor:pointer;transition:.2s}
-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
-#error{min-height:25px;color:#e7a9ba;font-size:13px;margin-top:8px}
-#gift{display:none}
-.envelope-button{display:flex;flex-direction:column;align-items:center;gap:10px;margin:24px auto 0;background:transparent;color:var(--text);box-shadow:none;padding:8px 18px}
-.envelope{position:relative;display:block;width:148px;height:96px;border-radius:8px;background:#b77b8f;box-shadow:0 12px 28px #0004;overflow:hidden;transition:transform .25s}
-.envelope-button:hover .envelope{transform:translateY(-4px)}
-.envelope:before,.envelope:after{content:"";position:absolute;bottom:0;width:0;height:0;border-style:solid;z-index:2}
-.envelope:before{left:0;border-width:48px 74px 0 0;border-color:#d5a2b1 transparent transparent transparent}
-.envelope:after{right:0;border-width:48px 0 0 74px;border-color:#c58b9e transparent transparent transparent}
-.flap{position:absolute;top:0;left:0;width:0;height:0;border-left:74px solid transparent;border-right:74px solid transparent;border-top:58px solid #e0b8c3;z-index:3;transform-origin:top;transition:transform .45s}
-.letter{position:absolute;left:50%;top:19px;transform:translateX(-50%);color:#8c465e;font-size:22px;z-index:1}
-.envelope.open .flap{transform:rotateX(180deg)}
-.envelope-caption{font-size:14px;color:var(--accent)}
-.password-area{display:none;margin-top:20px;padding-top:12px;border-top:1px solid #c58b9e35}
-.divider{width:55px;height:1px;background:var(--accent);margin:25px auto}
-.section{margin-top:22px;padding:22px;border:1px solid #c58b9e35;border-radius:16px;background:#ffffff05}
-.message{text-align:right;white-space:pre-line}
-.signature{color:var(--accent);font-weight:700;font-size:19px;margin-top:20px}
-.small{font-size:12px;color:var(--muted)}
-.final{display:none}
-.certificate{margin-top:28px;padding:25px 20px;border:2px solid #c58b9e;border-radius:12px;background:linear-gradient(145deg,#f8eee8,#ead9d8);color:#38252d;position:relative}
-.certificate:before{content:"";position:absolute;inset:7px;border:1px solid #b77d91;border-radius:7px;pointer-events:none}
-.certificate-top{font-size:10px;letter-spacing:2px;color:#916174;direction:ltr}
-.certificate-icon{font-size:25px;color:#a66e82;margin:8px 0}
-.certificate h2{color:#704354;margin:5px 0 8px}
-.certificate p{color:#49343d;font-size:14px;line-height:1.9}
-.certificate-intro{margin-bottom:4px}
-.certificate-name{font-size:20px;font-weight:800;color:#87546a;margin:8px 0 12px}
-.certificate-bottom{font-size:14px;font-weight:700;color:#704354;line-height:1.9;margin-top:16px}
-.certificate-sign{font-size:12px;color:#765564;line-height:1.8;margin-top:16px}
-.certificate-sign strong{font-size:14px}
-@media(max-width:430px){.card{padding:28px 19px}.section{padding:17px}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>for you nouran — Particle Bouquet</title>
+  <style>
+    :root {
+      --bg: #070508;
+      --panel: rgba(20, 12, 22, 0.72);
+      --border: rgba(255, 120, 190, 0.25);
+      --text: #f7eef4;
+      --accent: #ff4da6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1d0918 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      touch-action: none;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; }
+
+    .code-bg {
+      position: fixed;
+      inset: auto 0 0 0;
+      padding: 14px 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      color: rgba(255, 190, 225, 0.26);
+      pointer-events: none;
+      white-space: pre-wrap;
+      direction: ltr;
+      text-align: left;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.92), transparent);
+    }
+
+    .tag {
+      position: fixed;
+      left: 50%;
+      top: 66%;
+      transform: translate(18px, 0) rotate(-14deg);
+      background: rgba(24, 24, 28, 0.88);
+      border: 1px solid rgba(220, 220, 235, 0.35);
+      color: #f3f4f6;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      direction: ltr;
+      white-space: nowrap;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+    .tag::before {
+      content: "";
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .controls {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+    button {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); transform: translateY(-1px); }
+  </style>
 </head>
 <body>
-<section class="screen" id="login">
- <main class="card">
-  <div class="label">A PRIVATE LITTLE GIFT</div>
-  <h1>رسالة صغيرة ليكي</h1>
-  <p>في ظرف مستنيكي... دوسي عليه وافتحي رسالتك.</p>
-  <button type="button" class="envelope-button" onclick="openEnvelope()" aria-label="افتحي الظرف">
-   <span class="envelope" aria-hidden="true"><span class="flap"></span><span class="letter">♥</span></span>
-   <span class="envelope-caption">افتحي الظرف</span>
-  </button>
-  <div id="password-area" class="password-area">
-   <p>قبل ما تقريها، اكتبي تاريخ ميلادك ❤️</p>
-   <input id="password" type="password" inputmode="numeric" maxlength="8" placeholder="DDMMYYYY" aria-label="تاريخ الميلاد">
-   <br><button type="button" onclick="unlock()">افتحي الرسالة</button>
-   <div id="error"></div>
+  <div class="controls">
+    <button id="toggleCode">إظهار/إخفاء الكود</button>
+    <button id="pulseBtn">نبضة ورود</button>
   </div>
- </main>
-</section>
 
-<section class="screen" id="gift">
- <main class="card">
-  <div class="label">OUR STORY · 4 YEARS</div>
-  <h1>اربع سنين مننا</h1>
-  <p>اربع سنين عدّوا، ولسه إنتِ اختياري... ولسه نفسي في سنين كتير جاية سوا.</p>
-  <div class="divider"></div>
-  <section class="section">
-   <div class="label">A NOTE FOR YOU</div>
-   <h2>عايز أقولك حاجة</h2>
-   <p class="message">عارفة؟ إنتِ مش بس حبيبتي، إنتِ أغلى حاجة عندي، وأحلى حاجة حصلتلي. إنتِ عسل، ووجودك في حياتي حاجة بحمد ربنا عليها.
+  <canvas id="scene"></canvas>
+  <div class="tag">for you nouran</div>
 
-خمس سنين وإنتِ معايا، ونفسي من كل قلبي نكمل العمر كله سوا.
+  <pre class="code-bg" id="codeLayer">BOUQUET_FOR = "Nouran"
+MESSAGE = "for you nouran"
 
-ضحكتك من أحلى الحاجات اللي بشوفها، وبحب أشوفك مبسوطة وضحكتك منورة وشك. وبخاف على زعلك، وزعلك بيفرق معايا بجد. يمكن مش بعرف أعبّر عن ده كل مرة، بس نفسي دايمًا تكوني مرتاحة ومبسوطة، وأكون سبب في ضحكتك مش في زعلك.
+THEMES = {
+  "pink": {
+    "shadow": [124.0, 6.0, 56.0],
+    "core":   [255.0, 30.0, 112.0],
+    "mid":    [255.0, 126.0, 179.0],
+    "outer":  [255.0, 209.0, 227.0],
+    "aura":   [255.0, 38.0, 126.0]
+  }
+}</pre>
 
-بدعي ربنا دايمًا إنك تكوني من نصيبي، وإنه يكرمنا ببعض، ويجمعنا في الحلال، وأفضل جنبك وأشوفك مبسوطة وناجحة.
+  <script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const codeLayer = document.getElementById("codeLayer");
+    const toggleCodeBtn = document.getElementById("toggleCode");
+    const pulseBtn = document.getElementById("pulseBtn");
 
-يمكن مش بعرف أعبّر دايمًا عن اللي جوايا، بس الحقيقة إني بحبك أوي، أكتر مما تتخيلي.</p>
-  </section>
-  <button onclick="showFinal()">وفيه حاجة كمان...</button>
-  <section class="section final" id="final">
-   <div class="label">MY WISH</div>
-   <h2>مش عايز خمس سنين وبس</h2>
-   <p>أنا عايز العمر كله معاكي.<br>ربنا يكرمنا ببعض، ونفضل دايمًا سند وفرحة لبعض.</p>
-   <div class="signature">بحبك أوي</div>
+    let w, h, dpr;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.width = Math.floor(window.innerWidth * dpr);
+      h = canvas.height = Math.floor(window.innerHeight * dpr);
+    }
+    window.addEventListener("resize", resize);
+    resize();
 
-   <div class="certificate">
-    <div class="certificate-top">CERTIFICATE OF APPRECIATION</div>
-    <div class="certificate-icon">✦</div>
-    <h2>شهادة تقدير</h2>
-    <p class="certificate-intro">تُمنح بكل فخر وحب إلى</p>
-    <div class="certificate-name">أجمل وأشطر واحدة ❤️</div>
-    <p>تقديرًا لشجاعتك وإصرارك، لأنك واجهتي خوفك، ووقفتي قدامه، وقدرتي تقدمي برزنتيشن مظبوط بكل ثقة.</p>
-    <p>يمكن إنتِ شايفة إنه مجرد برزنتيشن، لكن أنا شايف إنك عملتي حاجة تستاهل الفخر؛ لأنك غلبتي خوفك، وده في حد ذاته إنجاز كبير.</p>
-    <div class="certificate-bottom">فخور بيكي دايمًا، ومصدق إنك تقدري تعملي أي حاجة ❤️</div>
-    <div class="certificate-sign">بكل الحب والتقدير<br><strong>من الشخص اللي بيحبك أوي</strong></div>
-   </div>
-  </section>
- </main>
-</section>
-<script>
-function openEnvelope(){
- const envelope=document.querySelector('.envelope');
- envelope.classList.add('open');
- document.getElementById('password-area').style.display='block';
- setTimeout(()=>document.getElementById('password').focus(),250);
-}
-function unlock(){
- const value=document.getElementById('password').value.trim();
- if(value==='1122006'){
-  document.getElementById('login').style.display='none';
-  document.getElementById('gift').style.display='flex';
- }else{
-  document.getElementById('error').textContent='الباسورد مش مظبوط، جربي تاني.';
- }
-}
-document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
-function showFinal(){
- const box=document.getElementById('final');
- box.style.display='block';
- box.scrollIntoView({behavior:'smooth',block:'center'});
-}
-</script>
- <style>
-.final{display:none}
-.final.show{
-  display:block;
-  animation:finalReveal .85s cubic-bezier(.22,1,.36,1) forwards;
-}
-@keyframes finalReveal{
-  from{opacity:0;transform:translateY(28px) scale(.97)}
-  to{opacity:1;transform:translateY(0) scale(1)}
-}
-
-.final .signature{
-  color:var(--accent);
-  font-weight:700;
-  font-size:20px;
-  margin-top:20px;
-  display:inline-block;
-  animation:heartBeat 1.8s ease-in-out infinite;
-}
-@keyframes heartBeat{
-  0%,100%{transform:scale(1)}
-  50%{transform:scale(1.08)}
-}
-
-.final .certificate{
-  margin-top:28px;
-  padding:25px 20px;
-  border:2px solid #c58b9e;
-  border-radius:12px;
-  background:linear-gradient(145deg,#f8eee8,#ead9d8);
-  color:#38252d;
-  position:relative;
-  overflow:hidden;
-  box-shadow:0 15px 40px rgba(197,139,158,.28);
-  opacity:0;
-  animation:certRise .9s cubic-bezier(.22,1,.36,1) .35s forwards;
-}
-@keyframes certRise{
-  from{opacity:0;transform:translateY(25px) scale(.95)}
-  to{opacity:1;transform:translateY(0) scale(1)}
-}
-.final .certificate:before{
-  content:"";
-  position:absolute;
-  inset:7px;
-  border:1px solid #b77d91;
-  border-radius:7px;
-  pointer-events:none;
-}
-.final .certificate:after{
-  content:"";
-  position:absolute;
-  top:0;left:-140%;
-  width:70%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);
-  transform:skewX(-25deg);
-  animation:shimmer 4s ease-in-out 1.2s infinite;
-  pointer-events:none;
-}
-@keyframes shimmer{
-  0%{left:-140%}
-  40%,100%{left:180%}
-}
-.final .certificate-icon{
-  display:inline-block;
-  animation:spinStar 6s linear infinite;
-}
-@keyframes spinStar{
-  0%{transform:rotate(0deg)}
-  100%{transform:rotate(360deg)}
-}
-
-.celebrate-particle{
-  position:fixed;
-  bottom:-30px;
-  pointer-events:none;
-  z-index:999;
-  animation:flyUp linear forwards;
-}
-@keyframes flyUp{
-  0%{transform:translateY(0) scale(.7) rotate(0deg);opacity:1}
-  100%{transform:translateY(-110vh) scale(1.3) rotate(30deg);opacity:0}
-}
-</style>
-
-<script>
-document.addEventListener('DOMContentLoaded',()=>{
-  const box=document.getElementById('final');
-  if(!box) return;
-
-  const btn=box.previousElementSibling;
-  if(btn && btn.tagName==='BUTTON'){
-    btn.id='final-btn';
-    btn.removeAttribute('onclick');
-    btn.addEventListener('click',()=>{
-      box.classList.add('show');
-      btn.style.display='none';
-      launchCelebration();
-      setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),120);
+    let yaw = 0, targetYaw = 0, dragging = false, lastX = 0, pulse = 0;
+    window.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      targetYaw += (e.clientX - lastX) * 0.012;
+      lastX = e.clientX;
     });
-  }
+    window.addEventListener("pointerup", () => dragging = false);
+    pulseBtn.addEventListener("click", () => pulse = 1.0);
+    toggleCodeBtn.addEventListener("click", () => {
+      codeLayer.style.display = codeLayer.style.display === "none" ? "block" : "none";
+    });
 
-  function launchCelebration(){
-    const items=['♥','✦','❤','✨'];
-    const colors=['#e0b8c3','#c58b9e','#f5eee9','#f3c6d3'];
-    for(let i=0;i<28;i++){
-      setTimeout(()=>{
-        const el=document.createElement('span');
-        el.className='celebrate-particle';
-        el.textContent=items[Math.floor(Math.random()*items.length)];
-        el.style.left=(Math.random()*92+4)+'vw';
-        el.style.color=colors[Math.floor(Math.random()*colors.length)];
-        el.style.fontSize=(Math.random()*14+14)+'px';
-        el.style.animationDuration=(Math.random()*2.2+2.4)+'s';
-        document.body.appendChild(el);
-        setTimeout(()=>el.remove(),5000);
-      },i*85);
+    const particles = [];
+    const rand = (a, b) => a + Math.random() * (b - a);
+
+    const roseCenters = [
+      [0, -0.34, 0, 0.24],
+      [-0.22, -0.24, 0.08, 0.18],
+      [0.22, -0.23, 0.06, 0.18],
+      [0, -0.14, 0.16, 0.16],
+      [-0.14, -0.38, -0.08, 0.14],
+      [0.15, -0.37, -0.07, 0.14]
+    ];
+
+    for (const [cx, cy, cz, r] of roseCenters) {
+      const count = 900;
+      for (let i = 0; i < count; i++) {
+        const t = Math.random() * Math.PI * 10;
+        const rad = Math.sqrt(Math.random()) * r;
+        const petalWave = Math.sin(t * 3 + rad * 28) * 0.035;
+        const x = cx + Math.cos(t) * rad;
+        const z = cz + Math.sin(t) * rad;
+        const y = cy - (r - rad) * 0.55 + petalWave;
+        const shade = rad / r;
+        const color = shade < 0.35 ? "#ff1e70" : shade < 0.72 ? "#ff7eb3" : "#ffd1e3";
+        particles.push({ x, y, z, color, size: rand(1.1, 2.5), kind: "rose" });
+      }
     }
-  }
-});
-</script>
- <style>
-#gift.gift-entered .card{
-  animation:giftCardIn .8s cubic-bezier(.22,1,.36,1) forwards;
-}
-@keyframes giftCardIn{
-  from{opacity:0;transform:translateY(24px) scale(.97)}
-  to{opacity:1;transform:translateY(0) scale(1)}
-}
 
-#gift.gift-entered h1{
-  animation:giftTitleGlow 1.4s ease-out forwards;
-}
-@keyframes giftTitleGlow{
-  0%{opacity:0;transform:translateY(12px);text-shadow:0 0 0 transparent}
-  60%{text-shadow:0 0 24px rgba(224,184,195,.55)}
-  100%{opacity:1;transform:translateY(0);text-shadow:0 0 12px rgba(197,139,158,.2)}
-}
-
-.unlock-spark{
-  position:fixed;
-  bottom:-25px;
-  pointer-events:none;
-  z-index:998;
-  animation:unlockFloat linear forwards;
-}
-@keyframes unlockFloat{
-  0%{transform:translateY(0) scale(.75) rotate(0deg);opacity:.95}
-  100%{transform:translateY(-105vh) scale(1.25) rotate(-25deg);opacity:0}
-}
-</style>
-
-<script>
-document.addEventListener('DOMContentLoaded',()=>{
-  const passInput=document.getElementById('password');
-  const giftSec=document.getElementById('gift');
-  if(!passInput || !giftSec) return;
-
-  let triggered=false;
-  function triggerUnlockEffects(){
-    if(triggered) return;
-    triggered=true;
-    giftSec.classList.add('gift-entered');
-
-    const symbols=['♥','✦','❤'];
-    const colors=['#e0b8c3','#c58b9e','#f5eee9'];
-    for(let i=0;i<18;i++){
-      setTimeout(()=>{
-        const el=document.createElement('span');
-        el.className='unlock-spark';
-        el.textContent=symbols[Math.floor(Math.random()*symbols.length)];
-        el.style.left=(Math.random()*92+4)+'vw';
-        el.style.color=colors[Math.floor(Math.random()*colors.length)];
-        el.style.fontSize=(Math.random()*12+13)+'px';
-        el.style.animationDuration=(Math.random()*2+2.2)+'s';
-        document.body.appendChild(el);
-        setTimeout(()=>el.remove(),4600);
-      },i*80);
+    for (let i = 0; i < 950; i++) {
+      const ang = rand(0, Math.PI * 2);
+      const rad = rand(0.18, 0.44);
+      particles.push({
+        x: Math.cos(ang) * rad,
+        y: rand(-0.36, 0.02),
+        z: Math.sin(ang) * rad,
+        color: Math.random() > 0.4 ? "#155e3b" : "#22c55e",
+        size: rand(1.2, 2.4),
+        kind: "leaf"
+      });
     }
-  }
 
-  const observer=new MutationObserver(()=>{
-    if(getComputedStyle(giftSec).display!=='none'){
-      triggerUnlockEffects();
-      observer.disconnect();
+    for (let i = 0; i < 2200; i++) {
+      const v = Math.random();
+      const ang = rand(0, Math.PI * 2);
+      const rad = 0.06 + v * 0.38;
+      const y = 0.56 - v * 0.62;
+      const sparkle = Math.random() > 0.75;
+      particles.push({
+        x: Math.cos(ang) * rad,
+        y,
+        z: Math.sin(ang) * rad,
+        color: sparkle ? "#f8fafc" : "#94a3b8",
+        size: sparkle ? rand(1.6, 2.8) : rand(1.0, 1.9),
+        kind: "wrap"
+      });
     }
-  });
-  observer.observe(giftSec,{attributes:true,attributeFilter:['style','class']});
 
-  passInput.addEventListener('input',()=>{
-    if(passInput.value.trim()==='1122006'){
-      setTimeout(()=>{
-        if(getComputedStyle(giftSec).display!=='none') triggerUnlockEffects();
-      },60);
+    for (let i = 0; i < 650; i++) {
+      const t = rand(0, Math.PI * 2);
+      const side = Math.random() > 0.5 ? 1 : -1;
+      const bx = side * (0.04 + Math.abs(Math.sin(t)) * 0.24);
+      const by = 0.22 + Math.cos(t) * 0.08 * Math.sin(t * 0.5);
+      const bz = 0.22 + rand(-0.04, 0.06);
+      particles.push({
+        x: bx, y: by, z: bz,
+        color: Math.random() > 0.5 ? "#ffffff" : "#cbd5e1",
+        size: rand(1.4, 2.6),
+        kind: "bow"
+      });
     }
-  });
-});
-</script>
- <style>
-.envelope.open .letter{
-  animation:letterHeartPop .9s cubic-bezier(.34,1.56,.64,1) forwards;
-}
-@keyframes letterHeartPop{
-  0%{transform:translateX(-50%) scale(1)}
-  50%{transform:translateX(-50%) translateY(-10px) scale(1.35)}
-  100%{transform:translateX(-50%) translateY(-6px) scale(1.15)}
-}
 
-.envelope-button.opened-fx .password-area{
-  animation:passReveal .55s cubic-bezier(.22,1,.36,1) forwards;
-}
-@keyframes passReveal{
-  from{opacity:0;transform:translateY(14px)}
-  to{opacity:1;transform:translateY(0)}
-}
+    const petals = Array.from({ length: 45 }, () => ({
+      x: rand(-0.9, 0.9),
+      y: rand(-0.9, 0.9),
+      z: rand(-0.5, 0.5),
+      vy: rand(0.002, 0.006),
+      vx: rand(-0.002, 0.002),
+      size: rand(2, 4.5)
+    }));
 
-.envelope-spark{
-  position:fixed;
-  pointer-events:none;
-  z-index:997;
-  animation:envSparkFloat 1.5s ease-out forwards;
-}
-@keyframes envSparkFloat{
-  0%{transform:translate(-50%,-50%) scale(.6);opacity:1}
-  100%{transform:translate(calc(-50% + var(--dx)),calc(-50% - 85px)) scale(1.2);opacity:0}
-}
-</style>
+    function render(time) {
+      ctx.clearRect(0, 0, w, h);
 
-<script>
-document.addEventListener('DOMContentLoaded',()=>{
-  const envBtn=document.querySelector('.envelope-button');
-  const envelope=document.querySelector('.envelope');
-  if(!envBtn || !envelope) return;
+      yaw += (targetYaw - yaw) * 0.08;
+      const autoYaw = yaw + time * 0.00045;
+      pulse *= 0.95;
 
-  let done=false;
-  function runEnvelopeEffects(){
-    if(done) return;
-    done=true;
-    envBtn.classList.add('opened-fx');
+      const cosY = Math.cos(autoYaw);
+      const sinY = Math.sin(autoYaw);
+      const scale = Math.min(w, h) * 0.72 * (1 + pulse * 0.05);
+      const cx = w * 0.5;
+      const cy = h * 0.48;
 
-    const rect=envelope.getBoundingClientRect();
-    const cx=rect.left+rect.width/2;
-    const cy=rect.top+rect.height/2;
-    const icons=['♥','✦','❤'];
-    const colors=['#e0b8c3','#c58b9e','#f5eee9'];
+      for (const p of petals) {
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(time * 0.002 + p.y * 6) * 0.0015;
+        if (p.y > 0.95) { p.y = -0.9; p.x = rand(-0.9, 0.9); }
+        const sx = cx + p.x * scale * 0.9;
+        const sy = cy + p.y * scale * 0.9;
+        ctx.fillStyle = "rgba(255, 77, 166, 0.45)";
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, p.size * dpr, p.size * 0.6 * dpr, p.y * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-    for(let i=0;i<14;i++){
-      const sp=document.createElement('span');
-      sp.className='envelope-spark';
-      sp.textContent=icons[i%icons.length];
-      sp.style.left=cx+'px';
-      sp.style.top=cy+'px';
-      sp.style.color=colors[i%colors.length];
-      sp.style.fontSize=(Math.random()*8+13)+'px';
-      sp.style.setProperty('--dx',((Math.random()-0.5)*140)+'px');
-      document.body.appendChild(sp);
-      setTimeout(()=>sp.remove(),1550);
+      const projected = [];
+      for (const pt of particles) {
+        const rx = pt.x * cosY - pt.z * sinY;
+        const rz = pt.x * sinY + pt.z * cosY;
+        const fov = 1.65 / (1.65 + rz);
+        projected.push({
+          x: cx + rx * scale * fov,
+          y: cy + pt.y * scale * fov,
+          z: rz,
+          color: pt.color,
+          size: pt.size * fov * dpr
+        });
+      }
+      projected.sort((a, b) => b.z - a.z);
+
+      for (const p of projected) {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(0.7, p.size * 0.55), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(render);
     }
-  }
-
-  envBtn.addEventListener('click',()=>setTimeout(runEnvelopeEffects,50));
-
-  const envObs=new MutationObserver(()=>{
-    if(envelope.classList.contains('open')){
-      runEnvelopeEffects();
-      envObs.disconnect();
-    }
-  });
-  envObs.observe(envelope,{attributes:true,attributeFilter:['class']});
-});
-</script>
+    requestAnimationFrame(render);
+  </script>
 </body>
 </html>
