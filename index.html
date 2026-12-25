@@ -2,272 +2,767 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>for you nouran — Particle Bouquet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>for you nouran — 3D Particle Bouquet</title>
   <style>
     :root {
-      --bg: #070508;
-      --panel: rgba(20, 12, 22, 0.72);
-      --border: rgba(255, 120, 190, 0.25);
-      --text: #f7eef4;
+      --bg-inner: #1d0918;
+      --bg-outer: #070508;
+      --panel: rgba(18, 10, 20, 0.68);
+      --border: rgba(255, 126, 179, 0.28);
+      --border-active: rgba(255, 77, 166, 0.7);
+      --text: #f9eef4;
       --accent: #ff4da6;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     html, body {
-      width: 100%; height: 100%;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, #1d0918 0%, var(--bg) 70%);
+      background: radial-gradient(circle at 50% 42%, var(--bg-inner) 0%, #0d050c 48%, var(--bg-outer) 100%);
       color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       touch-action: none;
     }
-    canvas { display: block; width: 100vw; height: 100vh; }
 
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Ambient soft rose glow behind the bouquet */
+    .ambient-glow {
+      position: fixed;
+      left: 50%;
+      top: 40%;
+      transform: translate(-50%, -50%);
+      width: min(72vw, 540px);
+      height: min(72vw, 540px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 30, 112, 0.16) 0%, rgba(255, 126, 179, 0.05) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(24px);
+    }
+
+    /* Floating dark glassmorphic tag anchored near the 3D bow */
+    .tag {
+      position: fixed;
+      left: 50%;
+      top: 65%;
+      transform: translate(24px, -50%) rotate(-12deg);
+      background: rgba(16, 14, 20, 0.82);
+      border: 1px solid rgba(235, 228, 240, 0.36);
+      color: #f8f5f9;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.45px;
+      direction: ltr;
+      white-space: nowrap;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 18px rgba(255, 126, 179, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      pointer-events: none;
+      z-index: 5;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .tag::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f8fafc;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+      margin-right: 9px;
+      vertical-align: middle;
+    }
+
+    /* Subtle semi-transparent code overlay at the bottom */
     .code-bg {
       position: fixed;
       inset: auto 0 0 0;
-      padding: 14px 18px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      line-height: 1.45;
-      color: rgba(255, 190, 225, 0.26);
+      padding: 16px 20px 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: rgba(255, 209, 227, 0.28);
       pointer-events: none;
       white-space: pre-wrap;
       direction: ltr;
       text-align: left;
-      mask-image: linear-gradient(to top, rgba(0,0,0,0.92), transparent);
+      z-index: 4;
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 20%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 20%, transparent 100%);
+      transition: opacity 0.3s ease;
     }
 
-    .tag {
-      position: fixed;
-      left: 50%;
-      top: 66%;
-      transform: translate(18px, 0) rotate(-14deg);
-      background: rgba(24, 24, 28, 0.88);
-      border: 1px solid rgba(220, 220, 235, 0.35);
-      color: #f3f4f6;
-      padding: 6px 15px;
-      border-radius: 999px;
-      font-size: 13px;
-      letter-spacing: 0.4px;
-      direction: ltr;
-      white-space: nowrap;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.55);
-      pointer-events: none;
-      backdrop-filter: blur(6px);
-    }
-    .tag::before {
-      content: "";
-      display: inline-block;
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: #e5e7eb;
-      margin-right: 8px;
-      vertical-align: middle;
+    .code-bg.hidden {
+      opacity: 0;
     }
 
+    /* Clean minimal UI controls at the top-right */
     .controls {
       position: fixed;
       top: 14px;
       right: 14px;
       display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       gap: 8px;
       z-index: 10;
+      max-width: calc(100vw - 28px);
     }
+
     button {
+      appearance: none;
       background: var(--panel);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
+      padding: 8px 13px;
+      border-radius: 12px;
       font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
-      backdrop-filter: blur(8px);
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
-    button:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+    button:hover {
+      border-color: var(--border-active);
+      background: rgba(34, 14, 30, 0.84);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 30, 112, 0.18);
+    }
+
+    button:active {
+      transform: translateY(0px) scale(0.98);
+    }
+
+    button.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px rgba(255, 77, 166, 0.28);
+    }
+
+    /* Subtle interaction hint */
+    .hint {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      font-size: 11px;
+      color: rgba(255, 209, 227, 0.38);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    @media (max-width: 600px) {
+      .controls {
+        top: 10px;
+        right: 10px;
+        gap: 6px;
+      }
+      button {
+        padding: 7px 10px;
+        font-size: 11px;
+      }
+      .tag {
+        font-size: 12px;
+        padding: 6px 13px;
+      }
+      .code-bg {
+        font-size: 10px;
+        padding: 12px 14px;
+      }
+      .hint {
+        display: none;
+      }
+    }
   </style>
+
+  <!-- Three.js & OrbitControls via CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
+  <div class="ambient-glow"></div>
+  <div id="canvas-container"></div>
+
+  <!-- Minimal top-right controls -->
   <div class="controls">
-    <button id="toggleCode">إظهار/إخفاء الكود</button>
+    <button id="toggleCode" class="active">إظهار/إخفاء الكود</button>
     <button id="pulseBtn">نبضة ورود</button>
+    <button id="rotateBtn" class="active">إيقاف/تشغيل الدوران</button>
   </div>
 
-  <canvas id="scene"></canvas>
-  <div class="tag">for you nouran</div>
+  <!-- Floating glassmorphic tag anchored near the bow -->
+  <div class="tag" id="bouquetTag">for you nouran</div>
 
+  <!-- Subtle semi-transparent code overlay -->
   <pre class="code-bg" id="codeLayer">BOUQUET_FOR = "Nouran"
 MESSAGE = "for you nouran"
+THEMES = { "pink": { "core": [255, 30, 112], "mid": [255, 126, 179], "outer": [255, 209, 227] } }</pre>
 
-THEMES = {
-  "pink": {
-    "shadow": [124.0, 6.0, 56.0],
-    "core":   [255.0, 30.0, 112.0],
-    "mid":    [255.0, 126.0, 179.0],
-    "outer":  [255.0, 209.0, 227.0],
-    "aura":   [255.0, 38.0, 126.0]
-  }
-}</pre>
+  <div class="hint">اسحب للتدوير • قرّب/بعّد بالماوس أو اللمس</div>
 
-  <script>
-    const canvas = document.getElementById("scene");
-    const ctx = canvas.getContext("2d");
-    const codeLayer = document.getElementById("codeLayer");
-    const toggleCodeBtn = document.getElementById("toggleCode");
-    const pulseBtn = document.getElementById("pulseBtn");
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    let w, h, dpr;
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = canvas.width = Math.floor(window.innerWidth * dpr);
-      h = canvas.height = Math.floor(window.innerHeight * dpr);
+    // =========================================================================
+    // 1. Scene, Camera, Renderer & Controls
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const tagEl = document.getElementById('bouquetTag');
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x0b050a, 0.065);
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    camera.position.set(0, 0.55, 7.6);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.85;
+    controls.enablePan = false;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 13.5;
+    controls.maxPolarAngle = Math.PI * 0.82;
+    controls.minPolarAngle = Math.PI * 0.12;
+    controls.target.set(0, 0.15, 0);
+
+    // Master bouquet group so everything moves/breathes cohesively
+    const bouquetGroup = new THREE.Group();
+    scene.add(bouquetGroup);
+
+    // =========================================================================
+    // 2. Soft Circular Glowing Sprite Texture (No external image URLs)
+    // =========================================================================
+    function createGlowTexture() {
+      const size = 64;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const gradient = ctx.createRadialGradient(
+        size / 2, size / 2, 0,
+        size / 2, size / 2, size / 2
+      );
+      gradient.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+      gradient.addColorStop(0.22, 'rgba(255, 240, 248, 0.92)');
+      gradient.addColorStop(0.48, 'rgba(255, 190, 220, 0.32)');
+      gradient.addColorStop(1.0, 'rgba(255, 120, 180, 0.0)');
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      return texture;
     }
-    window.addEventListener("resize", resize);
-    resize();
 
-    let yaw = 0, targetYaw = 0, dragging = false, lastX = 0, pulse = 0;
-    window.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; });
-    window.addEventListener("pointermove", e => {
-      if (!dragging) return;
-      targetYaw += (e.clientX - lastX) * 0.012;
-      lastX = e.clientX;
-    });
-    window.addEventListener("pointerup", () => dragging = false);
-    pulseBtn.addEventListener("click", () => pulse = 1.0);
-    toggleCodeBtn.addEventListener("click", () => {
-      codeLayer.style.display = codeLayer.style.display === "none" ? "block" : "none";
-    });
+    const glowTexture = createGlowTexture();
 
-    const particles = [];
-    const rand = (a, b) => a + Math.random() * (b - a);
+    // Helper: create THREE.Points from typed arrays
+    function buildPointsCloud(positions, colors, size, opacity = 0.95) {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
 
-    const roseCenters = [
-      [0, -0.34, 0, 0.24],
-      [-0.22, -0.24, 0.08, 0.18],
-      [0.22, -0.23, 0.06, 0.18],
-      [0, -0.14, 0.16, 0.16],
-      [-0.14, -0.38, -0.08, 0.14],
-      [0.15, -0.37, -0.07, 0.14]
+      const material = new THREE.PointsMaterial({
+        size,
+        map: glowTexture,
+        vertexColors: true,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true
+      });
+
+      return new THREE.Points(geometry, material);
+    }
+
+    const rand = (min, max) => min + Math.random() * (max - min);
+
+    // =========================================================================
+    // 3. 3D Layered Parametric Roses (Dome Arrangement)
+    // =========================================================================
+    const rosePositions = [];
+    const roseColors = [];
+
+    const colCore = new THREE.Color('#ff1e70');   // deep velvet magenta/crimson
+    const colMid = new THREE.Color('#ff7eb3');    // soft pink
+    const colOuter = new THREE.Color('#ffd1e3');  // pale sakura outer edges
+    const colTemp = new THREE.Color();
+
+    /**
+     * Adds a single 3D parametric spiral rose at (cx, cy, cz) tilted slightly outward
+     */
+    function addParametricRose(cx, cy, cz, scale, tiltX, tiltZ, pointCount) {
+      const euler = new THREE.Euler(tiltX, Math.random() * Math.PI * 2, tiltZ);
+      const v = new THREE.Vector3();
+
+      for (let i = 0; i < pointCount; i++) {
+        // Golden-angle spiral + layered petal waves
+        const u = Math.pow(Math.random(), 0.72); // radial progress 0 (center) -> 1 (outer edge)
+        const petals = 5.5;
+        const theta = i * 2.399963 + rand(-0.08, 0.08);
+        const angle = theta + u * Math.PI * 2.2;
+
+        // Parametric petal curl & cup shape
+        const ripple = Math.sin(angle * petals + u * 8.0) * 0.14 * (0.35 + u);
+        const radius = u * (0.95 + ripple) * scale;
+
+        // Inner petals curl upward tightly; outer petals unfurl gracefully downward
+        const cupHeight = (
+          Math.pow(1.0 - u, 1.45) * 0.52 -
+          Math.pow(u, 2.3) * 0.24 +
+          Math.cos(angle * petals) * 0.11 * u
+        ) * scale;
+
+        // Slight natural thickness
+        const jitter = 0.025 * scale;
+        v.set(
+          Math.cos(angle) * radius + rand(-jitter, jitter),
+          cupHeight + rand(-jitter, jitter),
+          Math.sin(angle) * radius + rand(-jitter, jitter)
+        );
+        v.applyEuler(euler);
+
+        rosePositions.push(v.x + cx, v.y + cy, v.z + cz);
+
+        // Velvet gradient from core -> mid -> outer sakura rim
+        if (u < 0.38) {
+          colTemp.copy(colCore).lerp(colMid, u / 0.38);
+        } else {
+          colTemp.copy(colMid).lerp(colOuter, (u - 0.38) / 0.62);
+        }
+        // Subtle brightness sparkle on petal edges
+        const brightness = rand(0.86, 1.15);
+        roseColors.push(
+          Math.min(1, colTemp.r * brightness),
+          Math.min(1, colTemp.g * brightness),
+          Math.min(1, colTemp.b * brightness)
+        );
+      }
+    }
+
+    // Dome of 7 layered roses
+    const roseSpecs = [
+      { pos: [0.0, 1.55, 0.08], s: 0.92, tx: 0.15, tz: 0.0, n: 2600 },     // Center focal rose
+      { pos: [-0.98, 1.26, 0.42], s: 0.76, tx: 0.38, tz: 0.48, n: 1900 },
+      { pos: [0.98, 1.24, 0.38], s: 0.76, tx: 0.36, tz: -0.48, n: 1900 },
+      { pos: [0.0, 1.08, 0.98], s: 0.72, tx: 0.62, tz: 0.0, n: 1800 },
+      { pos: [-0.66, 1.32, -0.78], s: 0.70, tx: -0.42, tz: 0.38, n: 1650 },
+      { pos: [0.68, 1.30, -0.76], s: 0.70, tx: -0.40, tz: -0.38, n: 1650 },
+      { pos: [0.02, 1.16, -1.02], s: 0.68, tx: -0.55, tz: 0.0, n: 1600 }
     ];
 
-    for (const [cx, cy, cz, r] of roseCenters) {
-      const count = 900;
-      for (let i = 0; i < count; i++) {
-        const t = Math.random() * Math.PI * 10;
-        const rad = Math.sqrt(Math.random()) * r;
-        const petalWave = Math.sin(t * 3 + rad * 28) * 0.035;
-        const x = cx + Math.cos(t) * rad;
-        const z = cz + Math.sin(t) * rad;
-        const y = cy - (r - rad) * 0.55 + petalWave;
-        const shade = rad / r;
-        const color = shade < 0.35 ? "#ff1e70" : shade < 0.72 ? "#ff7eb3" : "#ffd1e3";
-        particles.push({ x, y, z, color, size: rand(1.1, 2.5), kind: "rose" });
+    roseSpecs.forEach(r =>
+      addParametricRose(r.pos[0], r.pos[1], r.pos[2], r.s, r.tx, r.tz, r.n)
+    );
+
+    const rosesCloud = buildPointsCloud(rosePositions, roseColors, 0.085, 0.96);
+    bouquetGroup.add(rosesCloud);
+
+    // =========================================================================
+    // 4. Deep Emerald & Vibrant Green 3D Particle Leaves & Stems
+    // =========================================================================
+    const foliagePositions = [];
+    const foliageColors = [];
+    const colLeafDark = new THREE.Color('#0c4a2e');
+    const colLeafBright = new THREE.Color('#22c55e');
+
+    // Outer framing leaves around the rose dome
+    const leafCount = 16;
+    for (let l = 0; l < leafCount; l++) {
+      const baseAngle = (l / leafCount) * Math.PI * 2 + rand(-0.12, 0.12);
+      const baseR = rand(1.18, 1.48);
+      const bx = Math.cos(baseAngle) * baseR;
+      const bz = Math.sin(baseAngle) * baseR;
+      const by = rand(0.72, 1.05);
+
+      const dirX = Math.cos(baseAngle);
+      const dirZ = Math.sin(baseAngle);
+      const sideX = -dirZ;
+      const sideZ = dirX;
+
+      for (let i = 0; i < 110; i++) {
+        const t = Math.random(); // length along leaf 0 -> 1
+        const w = (Math.random() * 2 - 1) * Math.sin(t * Math.PI) * 0.28;
+        const len = t * 0.85;
+        const droop = -Math.pow(t, 1.8) * 0.34;
+
+        foliagePositions.push(
+          bx + dirX * len + sideX * w + rand(-0.02, 0.02),
+          by + droop + rand(-0.02, 0.02),
+          bz + dirZ * len + sideZ * w + rand(-0.02, 0.02)
+        );
+
+        colTemp.copy(colLeafDark).lerp(colLeafBright, t * 0.85 + Math.random() * 0.15);
+        foliageColors.push(colTemp.r, colTemp.g, colTemp.b);
       }
     }
 
-    for (let i = 0; i < 950; i++) {
-      const ang = rand(0, Math.PI * 2);
-      const rad = rand(0.18, 0.44);
-      particles.push({
-        x: Math.cos(ang) * rad,
-        y: rand(-0.36, 0.02),
-        z: Math.sin(ang) * rad,
-        color: Math.random() > 0.4 ? "#155e3b" : "#22c55e",
-        size: rand(1.2, 2.4),
-        kind: "leaf"
+    // Stems converging toward the center waist of the wrap
+    for (let s = 0; s < roseSpecs.length; s++) {
+      const rp = roseSpecs[s].pos;
+      for (let i = 0; i < 160; i++) {
+        const t = Math.random();
+        const x = THREE.MathUtils.lerp(rp[0], rp[0] * 0.14, t) + rand(-0.035, 0.035);
+        const y = THREE.MathUtils.lerp(rp[1] - 0.15, -1.9, t);
+        const z = THREE.MathUtils.lerp(rp[2], rp[2] * 0.14, t) + rand(-0.035, 0.035);
+
+        foliagePositions.push(x, y, z);
+        colTemp.copy(colLeafDark).lerp(colLeafBright, rand(0.15, 0.55));
+        foliageColors.push(colTemp.r, colTemp.g, colTemp.b);
+      }
+    }
+
+    const foliageCloud = buildPointsCloud(foliagePositions, foliageColors, 0.072, 0.9);
+    bouquetGroup.add(foliageCloud);
+
+    // =========================================================================
+    // 5. Shimmering Silver/White Conical Wrap
+    // =========================================================================
+    const wrapPositions = [];
+    const wrapColors = [];
+    const colSilverBright = new THREE.Color('#f8fafc');
+    const colSilverCool = new THREE.Color('#94a3b8');
+
+    const wrapCount = 4600;
+    for (let i = 0; i < wrapCount; i++) {
+      // Normalized height: 0 = bottom flare, 1 = waist, up to 2 = top ruffle around roses
+      const v = Math.pow(Math.random(), 0.9);
+      const angle = Math.random() * Math.PI * 2;
+      const pleats = Math.sin(angle * 10.0) * 0.08;
+
+      let y, r;
+      if (v < 0.36) {
+        // Flared bottom skirt under the bow
+        const t = v / 0.36; // 0 (bottom) -> 1 (waist)
+        y = THREE.MathUtils.lerp(-2.25, -0.78, t);
+        r = THREE.MathUtils.lerp(0.88, 0.38, t) + pleats * (1.0 - t * 0.5);
+      } else {
+        // Expanding upper cone cradling the bouquet
+        const t = (v - 0.36) / 0.64; // 0 (waist) -> 1 (top rim)
+        y = THREE.MathUtils.lerp(-0.78, 1.02, t);
+        r = THREE.MathUtils.lerp(0.38, 1.62, Math.pow(t, 0.95)) + pleats * t * 1.4;
+      }
+
+      const thickness = rand(-0.045, 0.045);
+      wrapPositions.push(
+        Math.cos(angle) * (r + thickness),
+        y + rand(-0.03, 0.03),
+        Math.sin(angle) * (r + thickness)
+      );
+
+      const sparkle = Math.random() > 0.72;
+      colTemp.copy(sparkle ? colSilverBright : colSilverCool);
+      const b = sparkle ? rand(1.0, 1.2) : rand(0.65, 0.95);
+      wrapColors.push(
+        Math.min(1, colTemp.r * b),
+        Math.min(1, colTemp.g * b),
+        Math.min(1, colTemp.b * b)
+      );
+    }
+
+    const wrapCloud = buildPointsCloud(wrapPositions, wrapColors, 0.068, 0.86);
+    bouquetGroup.add(wrapCloud);
+
+    // =========================================================================
+    // 6. 3D Silver Particle Bow & Flowing Ribbon Tails
+    // =========================================================================
+    const bowPositions = [];
+    const bowColors = [];
+    const waistY = -0.78;
+    const bowZ = 0.44;
+
+    function pushSilver(x, y, z, brightBias = 0.5) {
+      bowPositions.push(x, y, z);
+      const isBright = Math.random() < brightBias;
+      colTemp.copy(isBright ? colSilverBright : colSilverCool);
+      bowColors.push(colTemp.r, colTemp.g, colTemp.b);
+    }
+
+    // Center knot wrapped around waist
+    for (let i = 0; i < 480; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = rand(0.36, 0.47);
+      const y = waistY + rand(-0.11, 0.11);
+      pushSilver(Math.cos(a) * r, y, Math.sin(a) * r, 0.72);
+    }
+
+    // Left & right ribbon loops
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 650; i++) {
+        const t = Math.random() * Math.PI * 2;
+        const spread = Math.sin(t * 0.5);
+        const x = side * (0.14 + Math.abs(Math.sin(t)) * 0.92);
+        const y = waistY + Math.cos(t) * 0.24 * (0.5 + 0.5 * Math.abs(spread)) + rand(-0.025, 0.025);
+        const z = bowZ + Math.sin(t) * 0.14 + rand(-0.04, 0.04);
+        pushSilver(x, y, z, 0.78);
+      }
+
+      // Flowing ribbon tails draping downward
+      for (let i = 0; i < 520; i++) {
+        const t = Math.random(); // 0 (knot) -> 1 (tail tip)
+        const x = side * (0.12 + t * 0.58 + Math.sin(t * Math.PI * 1.5) * 0.12) + rand(-0.06, 0.06);
+        const y = waistY - t * 1.38 + rand(-0.02, 0.02);
+        const z = bowZ + Math.sin(t * Math.PI) * 0.18 + rand(-0.03, 0.03);
+        pushSilver(x, y, z, 0.7);
+      }
+    }
+
+    const bowCloud = buildPointsCloud(bowPositions, bowColors, 0.075, 0.96);
+    bouquetGroup.add(bowCloud);
+
+    // 3D Anchor point right beside the bow for the floating glassmorphic tag
+    const tagAnchor = new THREE.Object3D();
+    tagAnchor.position.set(0.62, waistY - 0.12, bowZ + 0.12);
+    bouquetGroup.add(tagAnchor);
+
+    // =========================================================================
+    // 7. Floating 3D Pink Rose Petals in the Background
+    // =========================================================================
+    const petalCount = 72;
+    const petalGeo = new THREE.ShapeGeometry(
+      (() => {
+        const s = new THREE.Shape();
+        s.moveTo(0, -0.08);
+        s.bezierCurveTo(0.08, -0.04, 0.09, 0.06, 0, 0.10);
+        s.bezierCurveTo(-0.09, 0.06, -0.08, -0.04, 0, -0.08);
+        return s;
+      })(),
+      6
+    );
+    const petalMatBase = [
+      new THREE.MeshBasicMaterial({ color: 0xff1e70, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }),
+      new THREE.MeshBasicMaterial({ color: 0xff7eb3, side: THREE.DoubleSide, transparent: true, opacity: 0.65 }),
+      new THREE.MeshBasicMaterial({ color: 0xffd1e3, side: THREE.DoubleSide, transparent: true, opacity: 0.58 })
+    ];
+
+    const floatingPetals = [];
+    for (let i = 0; i < petalCount; i++) {
+      const mat = petalMatBase[i % petalMatBase.length];
+      const mesh = new THREE.Mesh(petalGeo, mat);
+      const scale = rand(0.6, 1.55);
+      mesh.scale.set(scale, scale, scale);
+      mesh.position.set(rand(-6.5, 6.5), rand(-4.5, 5.5), rand(-5.5, 3.2));
+      mesh.rotation.set(rand(0, Math.PI), rand(0, Math.PI), rand(0, Math.PI));
+      scene.add(mesh);
+
+      floatingPetals.push({
+        mesh,
+        vy: rand(0.008, 0.022),
+        vx: rand(-0.004, 0.004),
+        rx: rand(-0.015, 0.015),
+        ry: rand(-0.015, 0.015),
+        swayOffset: Math.random() * Math.PI * 2
       });
     }
 
-    for (let i = 0; i < 2200; i++) {
-      const v = Math.random();
-      const ang = rand(0, Math.PI * 2);
-      const rad = 0.06 + v * 0.38;
-      const y = 0.56 - v * 0.62;
-      const sparkle = Math.random() > 0.75;
-      particles.push({
-        x: Math.cos(ang) * rad,
-        y,
-        z: Math.sin(ang) * rad,
-        color: sparkle ? "#f8fafc" : "#94a3b8",
-        size: sparkle ? rand(1.6, 2.8) : rand(1.0, 1.9),
-        kind: "wrap"
-      });
+    // =========================================================================
+    // 8. Gentle Sparkle Burst System (Triggered by "نبضة ورود")
+    // =========================================================================
+    const burstCount = 260;
+    const burstPos = new Float32Array(burstCount * 3);
+    const burstVel = [];
+    const burstCol = new Float32Array(burstCount * 3);
+
+    for (let i = 0; i < burstCount; i++) {
+      burstPos[i * 3] = 0;
+      burstPos[i * 3 + 1] = 1.25;
+      burstPos[i * 3 + 2] = 0;
+      burstVel.push(new THREE.Vector3(0, 0, 0));
+      const c = i % 3 === 0 ? colOuter : i % 2 === 0 ? colMid : colSilverBright;
+      burstCol[i * 3] = c.r;
+      burstCol[i * 3 + 1] = c.g;
+      burstCol[i * 3 + 2] = c.b;
     }
 
-    for (let i = 0; i < 650; i++) {
-      const t = rand(0, Math.PI * 2);
-      const side = Math.random() > 0.5 ? 1 : -1;
-      const bx = side * (0.04 + Math.abs(Math.sin(t)) * 0.24);
-      const by = 0.22 + Math.cos(t) * 0.08 * Math.sin(t * 0.5);
-      const bz = 0.22 + rand(-0.04, 0.06);
-      particles.push({
-        x: bx, y: by, z: bz,
-        color: Math.random() > 0.5 ? "#ffffff" : "#cbd5e1",
-        size: rand(1.4, 2.6),
-        kind: "bow"
-      });
+    const burstGeo = new THREE.BufferGeometry();
+    burstGeo.setAttribute('position', new THREE.BufferAttribute(burstPos, 3));
+    burstGeo.setAttribute('color', new THREE.BufferAttribute(burstCol, 3));
+
+    const burstMat = new THREE.PointsMaterial({
+      size: 0.11,
+      map: glowTexture,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    const burstCloud = new THREE.Points(burstGeo, burstMat);
+    bouquetGroup.add(burstCloud);
+
+    let burstLife = 0;
+    let pulseAmount = 0;
+
+    function triggerPulseBurst() {
+      pulseAmount = 1.0;
+      burstLife = 1.0;
+      const arr = burstGeo.attributes.position.array;
+      for (let i = 0; i < burstCount; i++) {
+        arr[i * 3] = rand(-0.6, 0.6);
+        arr[i * 3 + 1] = rand(0.9, 1.5);
+        arr[i * 3 + 2] = rand(-0.6, 0.6);
+
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI * 0.7;
+        const speed = rand(0.025, 0.075);
+        burstVel[i].set(
+          Math.sin(phi) * Math.cos(theta) * speed,
+          Math.cos(phi) * speed * 0.85,
+          Math.sin(phi) * Math.sin(theta) * speed
+        );
+      }
+      burstGeo.attributes.position.needsUpdate = true;
     }
 
-    const petals = Array.from({ length: 45 }, () => ({
-      x: rand(-0.9, 0.9),
-      y: rand(-0.9, 0.9),
-      z: rand(-0.5, 0.5),
-      vy: rand(0.002, 0.006),
-      vx: rand(-0.002, 0.002),
-      size: rand(2, 4.5)
-    }));
+    // =========================================================================
+    // 9. UI Controls Wiring
+    // =========================================================================
+    const toggleCodeBtn = document.getElementById('toggleCode');
+    const codeLayer = document.getElementById('codeLayer');
+    const pulseBtn = document.getElementById('pulseBtn');
+    const rotateBtn = document.getElementById('rotateBtn');
 
-    function render(time) {
-      ctx.clearRect(0, 0, w, h);
+    toggleCodeBtn.addEventListener('click', () => {
+      codeLayer.classList.toggle('hidden');
+      toggleCodeBtn.classList.toggle('active', !codeLayer.classList.contains('hidden'));
+    });
 
-      yaw += (targetYaw - yaw) * 0.08;
-      const autoYaw = yaw + time * 0.00045;
-      pulse *= 0.95;
+    pulseBtn.addEventListener('click', triggerPulseBurst);
 
-      const cosY = Math.cos(autoYaw);
-      const sinY = Math.sin(autoYaw);
-      const scale = Math.min(w, h) * 0.72 * (1 + pulse * 0.05);
-      const cx = w * 0.5;
-      const cy = h * 0.48;
+    rotateBtn.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      rotateBtn.classList.toggle('active', controls.autoRotate);
+    });
 
-      for (const p of petals) {
-        p.y += p.vy;
-        p.x += p.vx + Math.sin(time * 0.002 + p.y * 6) * 0.0015;
-        if (p.y > 0.95) { p.y = -0.9; p.x = rand(-0.9, 0.9); }
-        const sx = cx + p.x * scale * 0.9;
-        const sy = cy + p.y * scale * 0.9;
-        ctx.fillStyle = "rgba(255, 77, 166, 0.45)";
-        ctx.beginPath();
-        ctx.ellipse(sx, sy, p.size * dpr, p.size * 0.6 * dpr, p.y * 3, 0, Math.PI * 2);
-        ctx.fill();
+    // =========================================================================
+    // 10. Responsive Resize & Animation Loop
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const tempVec = new THREE.Vector3();
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      controls.update();
+
+      // Gentle breathing float for the entire bouquet
+      bouquetGroup.position.y = Math.sin(t * 1.1) * 0.07;
+
+      // Smooth rose pulse animation
+      if (pulseAmount > 0.001) {
+        pulseAmount *= 0.94;
+      } else {
+        pulseAmount = 0;
+      }
+      const roseScale = 1.0 + Math.sin(t * 2.1) * 0.014 + pulseAmount * 0.11;
+      rosesCloud.scale.setScalar(roseScale);
+      rosesCloud.material.size = 0.085 + pulseAmount * 0.032;
+
+      // Subtle twinkle on the silver wrap
+      wrapCloud.material.opacity = 0.82 + Math.sin(t * 3.0) * 0.06 + pulseAmount * 0.1;
+
+      // Update sparkle burst particles
+      if (burstLife > 0.005) {
+        burstLife *= 0.955;
+        burstMat.opacity = burstLife;
+        const arr = burstGeo.attributes.position.array;
+        for (let i = 0; i < burstCount; i++) {
+          arr[i * 3] += burstVel[i].x;
+          arr[i * 3 + 1] += burstVel[i].y;
+          arr[i * 3 + 2] += burstVel[i].z;
+          burstVel[i].y -= 0.00055; // soft gravity
+        }
+        burstGeo.attributes.position.needsUpdate = true;
+      } else {
+        burstMat.opacity = 0;
       }
 
-      const projected = [];
-      for (const pt of particles) {
-        const rx = pt.x * cosY - pt.z * sinY;
-        const rz = pt.x * sinY + pt.z * cosY;
-        const fov = 1.65 / (1.65 + rz);
-        projected.push({
-          x: cx + rx * scale * fov,
-          y: cy + pt.y * scale * fov,
-          z: rz,
-          color: pt.color,
-          size: pt.size * fov * dpr
-        });
-      }
-      projected.sort((a, b) => b.z - a.z);
-
-      for (const p of projected) {
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(0.7, p.size * 0.55), 0, Math.PI * 2);
-        ctx.fill();
+      // Update drifting background petals
+      for (const p of floatingPetals) {
+        p.mesh.position.y -= p.vy;
+        p.mesh.position.x += p.vx + Math.sin(t * 1.2 + p.swayOffset) * 0.004;
+        p.mesh.rotation.x += p.rx;
+        p.mesh.rotation.y += p.ry;
+        if (p.mesh.position.y < -4.8) {
+          p.mesh.position.y = 5.2;
+          p.mesh.position.x = rand(-6.5, 6.5);
+        }
       }
 
-      requestAnimationFrame(render);
+      // Project the 3D bow anchor to screen space so the "for you nouran" tag tracks smoothly
+      bouquetGroup.updateMatrixWorld();
+      tagAnchor.getWorldPosition(tempVec);
+      tempVec.project(camera);
+      const x = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+      const y = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
+      tagEl.style.left = `${x}px`;
+      tagEl.style.top = `${y}px`;
+      tagEl.style.transform = `translate(14px, -50%) rotate(-10deg)`;
+
+      renderer.render(scene, camera);
     }
-    requestAnimationFrame(render);
+
+    animate();
   </script>
 </body>
 </html>
